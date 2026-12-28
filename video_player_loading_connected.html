@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.json">
+<title>Video Player</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000000;color:#ffb6d9;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:700px;margin:auto;padding:22px 0 35px}.head{display:flex;align-items:center;gap:12px}.logo{height:46px;width:46px;border-radius:15px;background:linear-gradient(135deg,#ff69b4,#ffb6d9);color:#000000;display:grid;place-items:center;font-weight:900;font-size:23px}.head h1{font-size:23px;margin:0}.signal{margin-left:auto;display:flex;align-items:flex-end;gap:3px;height:22px;padding:3px 0}.signal i{display:block;width:4px;border-radius:2px;background:#ff0000;box-shadow:0 0 5px #ff000066}.signal i:nth-child(1){height:6px}.signal i:nth-child(2){height:10px}.signal i:nth-child(3){height:14px}.signal i:nth-child(4){height:18px}.signal.offline i{background:#555;box-shadow:none}.signal-stack{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}.signal{display:flex;align-items:flex-end;gap:3px;height:22px;padding:3px 0}.signal i{display:block;width:4px;border-radius:2px;background:#ff0000;box-shadow:0 0 5px #ff000066}.signal i:nth-child(1){height:6px}.signal i:nth-child(2){height:10px}.signal i:nth-child(3){height:14px}.signal i:nth-child(4){height:18px}.signal.offline i{background:#555;box-shadow:none}.connection-state{font-size:10px;font-weight:800;letter-spacing:.5px;color:#ff0000;text-align:right}.connection-state.pending{color:#ffb6d9}.connection-state.disconnected{color:#888}.load-wrap{height:4px;background:#260018;border-radius:99px;overflow:hidden;margin:12px 0 2px}.load-bar{height:100%;width:0%;background:#ff0000;border-radius:99px;transition:width .18s ease}.load-wrap.active .load-bar{animation:loadpulse 1.2s ease-in-out infinite alternate}@keyframes loadpulse{from{opacity:.55}to{opacity:1}}.load-caption{font-size:10px;color:#ffb6d9;margin:3px 0 12px;letter-spacing:.4px}.head p{margin:2px 0 0;color:#ffb6d9;font-size:13px}
+.hero{margin:25px 0 18px}.hero h2{font-size:28px;line-height:1.15;margin:0 0 8px}.hero p{color:#ffb6d9;line-height:1.5;margin:0}
+.card{background:#080008;border:1px solid #6b2348;border-radius:20px;padding:17px;margin:14px 0}.label{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:750;color:#ffb6d9}
+input{width:100%;margin-top:11px;padding:14px;border-radius:12px;border:1px solid #6b2348;background:#000000;color:#ffb6d9;font-size:15px}
+button{border:0;border-radius:12px;padding:13px 15px;font-weight:800;cursor:pointer}.primary{width:100%;margin-top:10px;background:linear-gradient(90deg,#ff69b4,#ffb6d9);color:#000000;font-size:15px}.secondary{background:#090009;color:#ffb6d9;border:1px solid #6b2348}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.controls button{flex:1;min-width:100px}
+.viewer{width:100%;aspect-ratio:16/9;background:#000000;border-radius:14px;margin-top:12px;overflow:hidden;display:grid;place-items:center}.viewer video{width:100%;height:100%;object-fit:contain}.viewer iframe{width:100%;height:100%;border:0;background:white}.empty{text-align:center;color:#ff8fc8;padding:22px}
+.status{color:#ffb6d9;font-size:13px;line-height:1.45;white-space:pre-wrap;margin-top:10px}.help{color:#ffb6d9;font-size:12px;line-height:1.5;margin:14px 2px}.history{display:flex;flex-direction:column;gap:8px;margin-top:10px}.item{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;border-radius:12px;background:#090009;overflow-wrap:anywhere;font-size:13px}.item span{min-width:0;overflow-wrap:anywhere}.item button{padding:8px 10px}
+</style>
+</head>
+<body><main>
+<header class="head"><div class="logo">▶</div><div><h1>Video Player</h1><p>Paste a link · Play inside the app</p></div><div id="signal" class="signal" role="img" aria-label="Internet connection status: online" title="Internet connection status"><i></i><i></i><i></i><i></i></div></header>
+<div class="load-wrap" id="loadWrap" aria-label="App activity progress"><div class="load-bar" id="loadBar"></div></div><div class="load-caption" id="loadCaption">READY · APP CHECKS NORMAL</div><section class="hero"><h2>Your link.<br><span style="color:#ff69b4">Your player.</span></h2><p>Paste a website, social-media, video, or other HTTP/HTTPS link. The app will try to show it here; some sites require opening in Safari.</p></section>
+<section class="card">
+<div class="label">Paste link</div><input id="url" type="text" placeholder="Paste any website, video, or social link…" autocomplete="url" inputmode="url">
+<div class="controls"><button class="primary" id="open">Open / Play</button><button class="secondary" id="paste">Paste</button></div>
+<div class="status" id="status">Paste a link and tap Open / Play.</div>
+</section>
+<section class="card">
+<div class="label">In-app viewer</div>
+<div class="viewer" id="viewer"><div class="empty">Your video or webpage will appear here.</div></div>
+<div class="controls"><button class="secondary" id="external">Open in Safari</button><button class="secondary" id="clear">Clear player</button></div>
+</section>
+<section class="card"><div class="label">Recent links · saved on this device</div><div class="history" id="history"><div class="empty">No recent links yet.</div></div></section>
+<p class="help">Link support: This app accepts ordinary website, social-media, video-page, and direct video links (HTTP/HTTPS). Direct MP4/WebM links may play in the player; other links are attempted in the embedded browser. Some websites block embedding, need sign-in, or use formats this player cannot play. If that happens, use Open in Safari. Link acceptance does not guarantee playback or downloading.</p>
+</main>
+<script>
+const input=document.getElementById('url'), viewer=document.getElementById('viewer'), status=document.getElementById('status'), historyEl=document.getElementById('history');
+const signal=document.getElementById('signal');
+const connectionState=document.getElementById('connectionState');
+const signalBars=[...signal.querySelectorAll('i')];
+function setConnectionState(state){
+  connectionState.textContent=state.toUpperCase();
+  connectionState.className='connection-state '+(state==='pending'?'pending':state==='not connected'?'disconnected':'');
+}
+function updateSignal(){
+  const online=navigator.onLine;
+  const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  let bars=online?4:0;
+  if(online&&conn&&typeof conn.downlink==='number'){
+    const speed=conn.downlink; bars=speed<.5?1:speed<1.5?2:speed<5?3:4;
+  }else if(online&&conn&&conn.effectiveType){
+    const t=conn.effectiveType; bars=t==='slow-2g'?1:t==='2g'?2:t==='3g'?3:4;
+  }
+  signal.classList.toggle('offline',!online);
+  signalBars.forEach((bar,i)=>bar.style.opacity=i<bars?'1':'0.22');
+  setConnectionState(online?'connected':'not connected');
+}
+updateSignal();
+window.addEventListener('online',updateSignal);
+window.addEventListener('offline',updateSignal);
+if(navigator.connection) navigator.connection.addEventListener?.('change',updateSignal);
+\nconst signal=document.getElementById('signal');
+const loadWrap=document.getElementById('loadWrap');
+const loadBar=document.getElementById('loadBar');
+const loadCaption=document.getElementById('loadCaption');
+let progressTimer=null;
+function setProgress(percent,label,active=false){
+  loadBar.style.width=Math.max(0,Math.min(100,percent))+'%';
+  loadCaption.textContent=label;
+  loadWrap.classList.toggle('active',active);
+}
+function beginProgress(label='LOADING LINK…'){
+  if(progressTimer) clearInterval(progressTimer);
+  let pct=8;
+  setProgress(pct,label,true);
+  progressTimer=setInterval(()=>{
+    pct=Math.min(88,pct+Math.max(1,(88-pct)*0.08));
+    loadBar.style.width=pct+'%';
+  },250);
+}
+function finishProgress(label='READY · APP CHECKS NORMAL'){
+  if(progressTimer){clearInterval(progressTimer);progressTimer=null;}
+  loadWrap.classList.remove('active');
+  setProgress(100,label,false);
+  setTimeout(()=>{if(!progressTimer)setProgress(0,'READY · APP CHECKS NORMAL',false);},1300);
+}
+\nfunction updateSignal(){const online=navigator.onLine;signal.classList.toggle('offline',!online);signal.setAttribute('aria-label',online?'Internet connection status: online':'Internet connection status: offline');signal.title=online?'Internet connection detected (Wi-Fi or cellular)':'No internet connection detected';}\nupdateSignal();window.addEventListener('online',updateSignal);window.addEventListener('offline',updateSignal);
+let current='';
+function normalizeURL(v){
+  v=String(v||'').trim();
+  if(!v)return '';
+  // Accept pasted domains without a scheme, e.g. example.com/watch?id=123
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v='https://'+v;
+  try{const u=new URL(v);if(!['http:','https:'].includes(u.protocol)) return '';return u.href;}catch{return ''}
+}
+function play(v){
+  v=normalizeURL(v);
+  if(!v){status.textContent='Please paste a valid website or video link (HTTP/HTTPS).';return}
+  current=v;input.value=v;viewer.innerHTML='';beginProgress('LOADING LINK…');setConnectionState(navigator.onLine?'pending':'not connected');
+const path=new URL(v).pathname.toLowerCase();
+if(/\.(mp4|webm|ogg|m4v)(?:$)/.test(path)){const video=document.createElement('video');video.controls=true;video.playsInline=true;video.src=v;viewer.appendChild(video);video.addEventListener('loadedmetadata',()=>{finishProgress('VIDEO READY');setConnectionState('connected');});video.addEventListener('canplay',()=>{finishProgress('PLAYBACK READY');setConnectionState('connected');});video.addEventListener('error',()=>{finishProgress('LOAD ERROR · CHECK LINK');setConnectionState('not connected');});status.textContent='Direct video link loaded. Tap Play in the player.';}
+else{const frame=document.createElement('iframe');frame.src=v;frame.title='Embedded webpage player';frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='no-referrer';frame.addEventListener('load',()=>{finishProgress('PAGE LOAD EVENT · VIEWER READY');setConnectionState(navigator.onLine?'connected':'not connected');});frame.addEventListener('error',()=>{finishProgress('LOAD ERROR · CHECK LINK');setConnectionState('not connected');});viewer.appendChild(frame);status.textContent='Opening webpage in the embedded viewer. If the site blocks embedding, use Open in Safari.';}
+let list=[];try{list=JSON.parse(localStorage.getItem('linkplay_recent')||'[]')}catch{}list=[v,...list.filter(x=>x!==v)].slice(0,8);try{localStorage.setItem('linkplay_recent',JSON.stringify(list))}catch{}renderHistory(list);}
+function renderHistory(list){historyEl.innerHTML='';if(!list.length){historyEl.innerHTML='<div class="empty">No recent links yet.</div>';return}list.forEach(v=>{let row=document.createElement('div');row.className='item';let span=document.createElement('span');span.textContent=v;let b=document.createElement('button');b.className='secondary';b.textContent='Open';b.onclick=()=>play(v);row.append(span,b);historyEl.appendChild(row)})}
+document.getElementById('open').onclick=()=>play(input.value);
+document.getElementById('paste').onclick=async()=>{try{input.value=await navigator.clipboard.readText();status.textContent='Link pasted. Tap Open / Play.'}catch{status.textContent='Clipboard permission unavailable. Touch and hold the field, then tap Paste.'}};
+document.getElementById('external').onclick=()=>{if(current)window.open(current,'_blank','noopener');else status.textContent='Paste and open a link first.'};
+document.getElementById('clear').onclick=()=>{viewer.innerHTML='<div class="empty">Your video or webpage will appear here.</div>';current='';status.textContent='Player cleared.'};
+input.addEventListener('keydown',e=>{if(e.key==='Enter')play(input.value)});
+let list=[];try{list=JSON.parse(localStorage.getItem('linkplay_recent')||'[]')}catch{}renderHistory(list);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
